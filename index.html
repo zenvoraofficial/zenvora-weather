@@ -1,1 +1,143 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZENVORA Weather</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+font-family:Arial,sans-serif;
+background:#080d19;
+color:#f4f7ff;
+min-height:100vh;
+padding:22px;
+}
+.container{max-width:900px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:45px}
+.logo{font-size:23px;font-weight:bold;color:#54d6ff}
+.logo span{color:white}
+.tag{color:#9ba9c2;font-size:13px}
+h1{font-size:35px;margin-bottom:12px}
+.sub{color:#9ba9c2;margin-bottom:28px}
+.search{display:flex;gap:10px;margin-bottom:25px}
+input{
+flex:1;min-width:0;padding:16px;border-radius:14px;
+border:1px solid #293750;background:#111b2d;color:white;
+font-size:16px;outline:none
+}
+button{
+border:0;border-radius:13px;padding:15px 19px;
+background:#42cfff;color:#06111c;font-weight:bold;
+font-size:15px;cursor:pointer
+}
+button:hover{opacity:.85}
+.card{
+background:linear-gradient(145deg,#17243a,#101827);
+border:1px solid #27364e;border-radius:22px;
+padding:25px;margin-bottom:18px
+}
+.weather{display:flex;justify-content:space-between;align-items:center;gap:15px}
+.city{font-size:24px;font-weight:bold}
+.muted{color:#9ba9c2;margin-top:8px}
+.temp{font-size:65px;font-weight:bold;color:#54d6ff}
+.icon{font-size:48px}
+.details{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px}
+.detail{background:#0c1525;padding:17px;border-radius:15px}
+.detail p{color:#9ba9c2;font-size:13px;margin-bottom:9px}
+.detail strong{font-size:19px}
+#status{color:#9ba9c2;margin:14px 2px}
+footer{text-align:center;color:#71809a;font-size:12px;margin-top:35px}
+@media(max-width:550px){
+body{padding:17px}
+h1{font-size:29px}
+.temp{font-size:50px}
+.details{grid-template-columns:repeat(2,1fr)}
+.search{flex-wrap:wrap}
+.search button{flex:1}
+}
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+<div class="logo">ZENVORA <span>WEATHER</span></div>
+<div class="tag">LIVE WEATHER</div>
+</header>
+
+<h1>Weather Around the World.</h1>
+<p class="sub">Explore live weather conditions anywhere on Earth.</p>
+
+<div class="search">
+<input id="cityInput" placeholder="Search city, e.g. Dhaka">
+<button onclick="searchCity()">Search</button>
+<button onclick="getLocation()">My Location</button>
+</div>
+
+<div id="status">Search for a city to see its weather.</div>
+
+<section class="card">
+<div class="weather">
+<div>
+<div class="city" id="city">Welcome to ZENVORA</div>
+<div class="muted" id="condition">Your weather starts here</div>
+</div>
+<div class="icon" id="icon">🌤️</div>
+</div>
+<div class="temp" id="temp">--°C</div>
+<div class="details">
+<div class="detail"><p>FEELS LIKE</p><strong id="feels">--°C</strong></div>
+<div class="detail"><p>HUMIDITY</p><strong id="humidity">--%</strong></div>
+<div class="detail"><p>WIND SPEED</p><strong id="wind">-- km/h</strong></div>
+</div>
+</section>
+
+<footer>© 2026 ZENVORA Technologies · Technology Beyond Limits.</footer>
+</div>
+
+<script>
+const input=document.getElementById("cityInput");
+function message(text){document.getElementById("status").textContent=text}
+async function searchCity(){
+const name=input.value.trim();
+if(!name){message("Please enter a city name.");return}
+message("Searching weather...");
+try{
+const geo=await fetch("https://geocoding-api.open-meteo.com/v1/search?name="+encodeURIComponent(name)+"&count=1&language=en&format=json");
+const g=await geo.json();
+if(!g.results||!g.results.length){message("City not found. Try another name.");return}
+await loadWeather(g.results[0].latitude,g.results[0].longitude,g.results[0].name,g.results[0].country);
+}catch(e){message("Unable to load weather. Check your internet connection.");}
+}
+async function loadWeather(lat,lon,name,country){
+message("Loading live weather...");
+try{
+const res=await fetch("https://api.open-meteo.com/v1/forecast?latitude="+lat+"&longitude="+lon+"&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m&timezone=auto");
+const data=await res.json();
+const w=data.current;
+document.getElementById("city").textContent=name+(country?", "+country:"");
+document.getElementById("temp").textContent=Math.round(w.temperature_2m)+"°C";
+document.getElementById("feels").textContent=Math.round(w.apparent_temperature)+"°C";
+document.getElementById("humidity").textContent=w.relative_humidity_2m+"%";
+document.getElementById("wind").textContent=w.wind_speed_10m+" km/h";
+const codes={0:"Clear sky",1:"Mainly clear",2:"Partly cloudy",3:"Overcast",45:"Fog",48:"Fog",51:"Drizzle",53:"Drizzle",55:"Drizzle",61:"Rain",63:"Rain",65:"Heavy rain",71:"Snow",73:"Snow",75:"Heavy snow",80:"Rain showers",81:"Rain showers",82:"Heavy showers",95:"Thunderstorm"};
+const code=w.weather_code;
+document.getElementById("condition").textContent=codes[code]||"Weather conditions";
+document.getElementById("icon").textContent=code===0?"☀️":code<=3?"⛅":code<=48?"🌫️":code<=67?"🌧️":code<=77?"❄️":code>=95?"⛈️":"🌦️";
+message("Live weather updated · "+w.time.replace("T"," "));
+}catch(e){message("Weather data could not be loaded.");}
+}
+function getLocation(){
+if(!navigator.geolocation){message("Location is not supported.");return}
+message("Requesting your location...");
+navigator.geolocation.getCurrentPosition(
+p=>loadWeather(p.coords.latitude,p.coords.longitude,"Your Location",""),
+()=>message("Location permission denied. Search for your city instead.")
+);
+}
+input.addEventListener("keydown",e=>{if(e.key==="Enter")searchCity()});
+getLocation();
+</script>
+</body>
+</html>
