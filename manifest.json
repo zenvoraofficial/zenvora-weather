@@ -1,1 +1,19 @@
 
+{
+  "name": "ZENVORA Weather",
+  "short_name": "ZENVORA Weather",
+  "description": "Live weather, forecasts, air quality and radar maps.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b0f19",
+  "theme_color": "#0b0f19",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='110' fill='%230b0f19'/%3E%3Cpath d='M120 300c0-65 52-117 117-117 43 0 81 23 101 58 49-8 94 30 94 80 0 45-36 81-81 81H205c-47 0-85-38-85-85z' fill='%234cc9f0'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
